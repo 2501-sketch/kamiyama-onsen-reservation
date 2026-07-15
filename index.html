@@ -18,6 +18,7 @@
         <button class="nav-item active" data-view="today"><span>▦</span>本日の全体</button>
         <button class="nav-item" data-view="reservations"><span>⌕</span>予約を探す</button>
         <button class="nav-item" data-view="changes"><span>↻</span>変更・連絡<span class="nav-badge" id="changeBadge">3</span></button>
+        <button class="nav-item" data-view="handover"><span>▤</span>申し送り<span class="nav-badge handover-badge" id="handoverBadge">2</span></button>
       </nav>
       <p class="side-label">部署別</p>
       <nav id="deptNav">
@@ -60,6 +61,11 @@
         <div class="panel-head"><div><h2>変更・連絡履歴</h2><p>誰が何を変更し、どの部署が確認したか</p></div><button class="text-button" id="markAllBtn">すべて確認済みにする</button></div>
         <div id="changeList" class="change-list"></div>
       </section>
+
+      <section class="panel handover-panel hidden" id="handoverPanel">
+        <div class="panel-head"><div><span class="plusone">追加機能</span><h2>施設全体の申し送り</h2><p>予約に紐づかない設備・忘れ物・清掃・翌日対応を共有</p></div><div class="handover-actions"><select id="handoverFilter"><option value="open">未対応のみ</option><option value="all">すべて</option><option value="urgent">重要のみ</option></select><button class="primary" id="newHandoverBtn">＋ 申し送り</button></div></div>
+        <div id="handoverList" class="handover-list"></div>
+      </section>
     </main>
   </div>
 
@@ -86,6 +92,8 @@
   </dialog>
 
   <dialog id="taskDialog"><form method="dialog" id="taskForm"><div class="dialog-head"><h2>準備項目を追加</h2><button class="close" value="cancel">×</button></div><label>準備内容<input id="taskText" required placeholder="例：203号室に子ども用浴衣"></label><label>担当部署<select id="taskDept"><option>フロント</option><option>厨房</option><option>配膳</option><option>送迎</option></select></label><div class="dialog-actions"><button class="ghost" value="cancel">キャンセル</button><button class="primary" value="default">追加する</button></div></form></dialog>
+
+  <dialog id="handoverDialog"><form method="dialog" id="handoverForm"><div class="dialog-head"><div><p class="eyebrow">次の担当者へ確実に</p><h2>申し送りを追加</h2></div><button class="close" value="cancel">×</button></div><div class="form-grid"><label class="wide">内容<input id="handoverText" required placeholder="例：新館2階の製氷機が使用停止中"></label><label>分類<select id="handoverCategory"><option>設備</option><option>忘れ物</option><option>清掃</option><option>お客様対応</option><option>その他</option></select></label><label>担当部署<select id="handoverDept"><option>フロント</option><option>厨房</option><option>配膳</option><option>清掃</option><option>設備</option><option>全部署</option></select></label><label>期限<input id="handoverDue" type="date"></label><label>重要度<select id="handoverPriority"><option value="normal">通常</option><option value="urgent">重要</option></select></label></div><div class="dialog-actions"><button class="ghost" value="cancel">キャンセル</button><button class="primary" value="default">共有する</button></div></form></dialog>
 
   <div class="toast" id="toast"></div>
   <script src="app.js"></script>
