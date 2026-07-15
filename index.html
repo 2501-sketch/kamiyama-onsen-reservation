@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>神山温泉 予約共有ボード</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark">神</span><div><b>神山温泉</b><small>予約共有ボード｜試作版</small></div></div>
+    <div class="top-actions"><span class="sync"><i></i> 最新情報を表示中</span><button class="ghost" id="printBtn">本日の一覧を印刷</button><button class="primary" id="newBtn">＋ 新しい予約</button></div>
+  </header>
+
+  <div class="app-shell">
+    <aside class="sidebar">
+      <nav id="mainNav">
+        <button class="nav-item active" data-view="today"><span>▦</span>本日の全体</button>
+        <button class="nav-item" data-view="reservations"><span>⌕</span>予約を探す</button>
+        <button class="nav-item" data-view="changes"><span>↻</span>変更・連絡<span class="nav-badge" id="changeBadge">3</span></button>
+      </nav>
+      <p class="side-label">部署別</p>
+      <nav id="deptNav">
+        <button class="nav-item" data-view="front"><span class="dot front"></span>フロント</button>
+        <button class="nav-item" data-view="kitchen"><span class="dot kitchen"></span>厨房</button>
+        <button class="nav-item" data-view="service"><span class="dot service"></span>配膳・サービス</button>
+        <button class="nav-item" data-view="shuttle"><span class="dot shuttle"></span>送迎</button>
+      </nav>
+      <div class="sidebar-note"><b>この試作で確かめたいこと</b><p>部署ごとに必要な情報量と、変更を確実に伝える方法。</p></div>
+    </aside>
+
+    <main>
+      <section class="page-head">
+        <div><p class="eyebrow" id="viewEyebrow">全部署の共有画面</p><h1 id="viewTitle">今日の予約と準備</h1><p id="viewDesc">宿泊・食事・送迎をひとつの画面で確認できます。</p></div>
+        <div class="date-nav"><button id="prevDay" aria-label="前日">‹</button><button id="dateButton"><span id="dateMain"></span><small id="dateSub"></small></button><button id="nextDay" aria-label="翌日">›</button></div>
+      </section>
+
+      <section class="stats" id="stats"></section>
+
+      <section class="notice" id="notice">
+        <div class="notice-icon">!</div><div><b>確認が必要な変更があります</b><p id="noticeText"></p></div><button id="showChanges">変更を見る</button>
+      </section>
+
+      <section class="workspace">
+        <div class="panel reservations-panel">
+          <div class="panel-head"><div><h2 id="listTitle">本日の予約</h2><p id="listCount"></p></div><div class="filters"><input id="search" type="search" placeholder="名前・部屋・予約番号で検索"><select id="mealFilter"><option value="all">食事すべて</option><option value="あり">食事あり</option><option value="なし">食事なし</option></select></div></div>
+          <div class="table-wrap"><table><thead id="tableHead"></thead><tbody id="reservationRows"></tbody></table></div>
+          <div id="emptyState" class="empty hidden">該当する予約はありません</div>
+        </div>
+
+        <aside class="panel prep-panel">
+          <div class="panel-head"><div><span class="plusone">＋1機能</span><h2>今日の準備</h2><p>担当部署が完了を共有</p></div><strong id="prepRate">0%</strong></div>
+          <div class="progress"><i id="progressBar"></i></div>
+          <div id="prepList" class="prep-list"></div>
+          <button class="add-task" id="addTaskBtn">＋ 準備項目を追加</button>
+        </aside>
+      </section>
+
+      <section class="panel change-panel" id="changePanel">
+        <div class="panel-head"><div><h2>変更・連絡履歴</h2><p>誰が何を変更し、どの部署が確認したか</p></div><button class="text-button" id="markAllBtn">すべて確認済みにする</button></div>
+        <div id="changeList" class="change-list"></div>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="reservationDialog">
+    <form method="dialog" id="reservationForm">
+      <div class="dialog-head"><div><p class="eyebrow">予約情報を一か所に</p><h2 id="dialogTitle">新しい予約</h2></div><button class="close" value="cancel" aria-label="閉じる">×</button></div>
+      <input type="hidden" id="reservationId">
+      <div class="form-grid">
+        <label>代表者名<input id="guestName" required placeholder="例：佐藤 花子"></label>
+        <label>電話番号<input id="phone" placeholder="例：090-1234-5678"></label>
+        <label>利用日<input id="stayDate" type="date" required></label>
+        <label>部屋・会場<input id="room" required placeholder="例：和室 203"></label>
+        <label>大人<input id="adults" type="number" min="0" value="2"></label>
+        <label>子ども<input id="children" type="number" min="0" value="0"></label>
+        <label>夕食<select id="dinner"><option>会席</option><option>宴会料理</option><option>お子様</option><option>なし</option></select></label>
+        <label>朝食<select id="breakfast"><option>あり</option><option>なし</option></select></label>
+        <label class="wide">アレルギー・食事上の注意<input id="allergy" placeholder="例：1名 えび（出汁も不可）"></label>
+        <label>送迎<select id="shuttle"><option>なし</option><option>迎え</option><option>送り</option><option>往復</option></select></label>
+        <label>到着予定<input id="arrival" type="time" value="16:00"></label>
+        <label class="wide">連絡・準備メモ<textarea id="memo" rows="3" placeholder="例：足の悪い方あり。エレベーター近くを希望"></textarea></label>
+      </div>
+      <div class="dialog-actions"><button class="ghost" value="cancel">キャンセル</button><button class="primary" id="saveBtn" value="default">予約を保存</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="taskDialog"><form method="dialog" id="taskForm"><div class="dialog-head"><h2>準備項目を追加</h2><button class="close" value="cancel">×</button></div><label>準備内容<input id="taskText" required placeholder="例：203号室に子ども用浴衣"></label><label>担当部署<select id="taskDept"><option>フロント</option><option>厨房</option><option>配膳</option><option>送迎</option></select></label><div class="dialog-actions"><button class="ghost" value="cancel">キャンセル</button><button class="primary" value="default">追加する</button></div></form></dialog>
+
+  <div class="toast" id="toast"></div>
+  <script src="app.js"></script>
+</body>
+</html>
